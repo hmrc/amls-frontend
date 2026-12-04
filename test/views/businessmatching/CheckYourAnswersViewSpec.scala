@@ -26,6 +26,7 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.prop.{TableDrivenPropertyChecks, TableFor3}
 import play.api.mvc.{AnyContentAsEmpty, Request}
 import play.twirl.api.{Html, HtmlFormat}
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryList
 import utils.AmlsViewSpec
 import utils.businessmatching.CheckYourAnswersHelper
@@ -60,6 +61,8 @@ class CheckYourAnswersViewSpec extends AmlsViewSpec with Matchers with TableDriv
 
     val TypeOfBusinessModel            = TypeOfBusiness("test")
     val CompanyRegistrationNumberModel = CompanyRegistrationNumber("12345678")
+
+    val frnExistsAndTransformed: Boolean = false
   }
 
   def checkElementTextIncludes(el: Element, keys: String*): Boolean = {
@@ -79,7 +82,7 @@ class CheckYourAnswersViewSpec extends AmlsViewSpec with Matchers with TableDriv
   "businessmatching view" must {
     "have correct title when presubmission" in new ViewFixture {
 
-      def view: HtmlFormat.Appendable = checkYourAnswersView(SummaryList(Seq.empty), None)
+      def view: HtmlFormat.Appendable = checkYourAnswersView(SummaryList(Seq.empty), None, true, frnExistsAndTransformed)
 
       doc.title       must startWith("Check your answers before starting your application" + " - " + "Pre-application")
       heading.html    must be("Check your answers before starting your application")
@@ -89,7 +92,7 @@ class CheckYourAnswersViewSpec extends AmlsViewSpec with Matchers with TableDriv
 
     "have correct title when not presubmission" in new ViewFixture {
 
-      def view: HtmlFormat.Appendable = checkYourAnswersView(SummaryList(Seq.empty), None, false)
+      def view: HtmlFormat.Appendable = checkYourAnswersView(SummaryList(Seq.empty), None, false, frnExistsAndTransformed)
 
       doc.title       must startWith("Check your answers" + " - " + "Update information")
       heading.html    must be("Check your answers")
@@ -138,7 +141,7 @@ class CheckYourAnswersViewSpec extends AmlsViewSpec with Matchers with TableDriv
         testBusinessMatching.preAppComplete
       )
 
-      def view: HtmlFormat.Appendable = checkYourAnswersView(summaryList, submitButton, isPreSubmission)
+      def view: HtmlFormat.Appendable = checkYourAnswersView(summaryList, submitButton, isPreSubmission, frnExistsAndTransformed)
 
       val sectionChecks: TableFor3[String, Element => Boolean, String] = Table[String, Element => Boolean, String](
         ("title key", "check", "editLink"),
@@ -189,7 +192,7 @@ class CheckYourAnswersViewSpec extends AmlsViewSpec with Matchers with TableDriv
           ""
         ),
         (
-          "businessmatching.frn.lbl",
+          "businessmatching.frn.number.cya.title",
           checkElementTextIncludes(_, "123456"),
           controllers.businessmatching.routes.FrnNumberController.get(true).toString
         )
@@ -198,6 +201,121 @@ class CheckYourAnswersViewSpec extends AmlsViewSpec with Matchers with TableDriv
       html must not include messages("businessmatching.typeofbusiness.title")
       html must not include messages("button.logout")
       html must include(messages("businessmatching.button.confirm.start"))
+
+      val sections = doc.select(".govuk-summary-list__row").asScala.zipWithIndex
+
+      for ((section, index) <- sections) {
+        val (key, check, editLink) = sectionChecks(index)
+
+        section.select("dt").text()                                   must be(messages(key))
+        check(section)                                                must be(true)
+        section.select(".govuk-summary-list__actions a").attr("href") must be(editLink)
+      }
+    }
+
+    "include the provided data when all registered services are selected for a Limited Company and FRN is transformed" in new ViewFixture {
+
+      val msbServices           = BusinessMatchingMsbServices(
+        Set(TransmittingMoney, CurrencyExchange, ChequeCashingNotScrapMetal, ChequeCashingScrapMetal, ForeignExchange)
+      )
+      val allBusinessActivities = BusinessActivities(
+        Set(
+          AccountancyServices,
+          ArtMarketParticipant,
+          BillPaymentServices,
+          EstateAgentBusinessService,
+          HighValueDealing,
+          MoneyServiceBusiness,
+          TrustAndCompanyServices,
+          TelephonePaymentService
+        )
+      )
+
+      val appliedForFrnModel = BusinessAppliedForFrnYes("123456")
+
+      val testBusinessMatching = BusinessMatching(
+        Some(ReviewDetailsModel),
+        Some(allBusinessActivities),
+        Some(msbServices),
+        Some(TypeOfBusinessModel),
+        Some(CompanyRegistrationNumberModel),
+        Some(appliedForFrnModel)
+      )
+
+      val isPreSubmission = true
+
+      val summaryList: SummaryList   = cyaHelper.createSummaryList(
+        testBusinessMatching,
+        isPreSubmission,
+        isPending = false
+      )
+      val submitButton: Option[Html] = cyaHelper.getSubmitButton(
+        testBusinessMatching.businessAppliedForFrn,
+        isPreSubmission,
+        testBusinessMatching.preAppComplete
+      )
+
+      def view: HtmlFormat.Appendable = checkYourAnswersView(summaryList, submitButton, isPreSubmission, frnExistsAndTransformed=true)
+
+      val sectionChecks: TableFor3[String, Element => Boolean, String] = Table[String, Element => Boolean, String](
+        ("title key", "check", "editLink"),
+        (
+          "businessmatching.summary.business.address.lbl",
+          checkElementTextIncludes(_, "line1", "line2", "line3", "line4", "AB1 2CD", "United Kingdom"),
+          ""
+        ),
+        (
+          "businessmatching.registrationnumber.lbl",
+          checkElementTextIncludes(_, "12345678"),
+          controllers.businessmatching.routes.CompanyRegistrationNumberController.get(true).toString
+        ),
+        (
+          "businessmatching.registerservices.cya.lbl",
+          checkListContainsItems(
+            _,
+            Set(
+              "businessmatching.registerservices.servicename.lbl.01",
+              "businessmatching.registerservices.servicename.lbl.02",
+              "businessmatching.registerservices.servicename.lbl.03",
+              "businessmatching.registerservices.servicename.lbl.04",
+              "businessmatching.registerservices.servicename.lbl.05",
+              "businessmatching.registerservices.servicename.lbl.06",
+              "businessmatching.registerservices.servicename.lbl.07",
+              "businessmatching.registerservices.servicename.lbl.08"
+            )
+          ),
+          defaultActivitiesUrl
+        ),
+        (
+          "businessmatching.services.cya.lbl",
+          checkListContainsItems(
+            _,
+            Set(
+              "businessmatching.services.list.lbl.01",
+              "businessmatching.services.list.lbl.02",
+              "businessmatching.services.list.lbl.03",
+              "businessmatching.services.list.lbl.04",
+              "businessmatching.services.list.lbl.05"
+            )
+          ),
+          controllers.businessmatching.routes.MsbSubSectorsController.get(true).toString
+        ),
+        (
+          "businessmatching.frn.title",
+          checkElementTextIncludes(_, "Yes"),
+          ""
+        ),
+        (
+          "businessmatching.frn.number.cya.title",
+          checkElementTextIncludes(_, "123456"),
+          controllers.businessmatching.routes.FrnNumberController.get(true).toString
+        )
+      )
+
+      html must not include messages("businessmatching.typeofbusiness.title")
+      html must not include messages("button.logout")
+      html must include(messages("businessmatching.button.confirm.start"))
+      doc.getElementById("frn_detail").text() must include(messages("businessmatching.frn.cya.details.summary"))
 
       val sections = doc.select(".govuk-summary-list__row").asScala.zipWithIndex
 
@@ -243,7 +361,7 @@ class CheckYourAnswersViewSpec extends AmlsViewSpec with Matchers with TableDriv
         testBusinessMatching.preAppComplete
       )
 
-      def view: HtmlFormat.Appendable = checkYourAnswersView(summaryList, submitButton, isPreSubmission)
+      def view: HtmlFormat.Appendable = checkYourAnswersView(summaryList, submitButton, isPreSubmission, frnExistsAndTransformed)
 
       val sectionChecks = Table[String, Element => Boolean, String](
         ("title key", "check", "editLink"),
@@ -319,7 +437,7 @@ class CheckYourAnswersViewSpec extends AmlsViewSpec with Matchers with TableDriv
         testBusinessMatching.preAppComplete
       )
 
-      def view: HtmlFormat.Appendable = checkYourAnswersView(summaryList, submitButton, isPreSubmission)
+      def view: HtmlFormat.Appendable = checkYourAnswersView(summaryList, submitButton, isPreSubmission, frnExistsAndTransformed)
 
       val sectionChecks = Table[String, Element => Boolean, String](
         ("title key", "check", "editLink"),
