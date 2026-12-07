@@ -16,6 +16,7 @@
 
 @import config.{ApplicationConfig}
 @import components.{Button, Heading, SectionSubtitle}
+@import uk.gov.hmrc.govukfrontend.views.Aliases.Details
 
 @this(
     layout: Layout,
@@ -23,10 +24,11 @@
     heading: Heading,
     formHelper: FormWithCSRF,
     govukSummaryList: GovukSummaryList,
-    button: Button
+    button: Button,
+    govukDetails: GovukDetails
 )
 
-@(summaryList: SummaryList, submitButton: Option[Html], isPreSubmission: Boolean = true)(implicit request: Request[_], messages: Messages, lang: Lang, appConfig: ApplicationConfig)
+@(summaryList: SummaryList, submitButton: Option[Html], isPreSubmission: Boolean = true, frnExistsAndTransformed: Boolean)(implicit request: Request[_], messages: Messages, lang: Lang, appConfig: ApplicationConfig)
 
 @header = {
     @if(isPreSubmission) {
@@ -36,6 +38,10 @@
         @subtitle("summary.updateservice")
         @heading("title.cya", "summary.updateservice")
     }
+}
+@differentFrnDetailsContent = {
+    <p class="govuk-body">@messages("businessmatching.frn.cya.details.content")</p>
+    <p class="govuk-body">@messages("businessmatching.frn.cya.details.content.link") <a class="govuk-link govuk-link" href="@controllers.businessmatching.routes.FrnNumberController.get(edit=true)"> you can change it.</a></p>
 }
 
 @layout(
@@ -54,6 +60,15 @@
     }
 
     @govukSummaryList(summaryList)
+
+    @if(frnExistsAndTransformed) {
+      @govukDetails(Details(
+        id = Some("frn_detail"),
+        summary = HtmlContent(messages("businessmatching.frn.cya.details.summary")),
+        content = HtmlContent(differentFrnDetailsContent)
+      )
+    )
+  }
 
     @formHelper(action = controllers.businessmatching.routes.SummaryController.post()) {
         @submitButton.getOrElse(button("businessmatching.summary.noedit.anchortext"))

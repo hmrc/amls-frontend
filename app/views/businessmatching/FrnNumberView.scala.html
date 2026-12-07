@@ -104,16 +104,9 @@
 
                 @heading("businessmatching.frn.title.post.submission")
 
-                @warningText(
-                    WarningText(
-                        content = Text(messages("businessmatching.frn.warning"))
-                    )
-                )
-
                 <input type="hidden" name="appliedFor" value=true />
 
                 <p class="govuk-body">@messages("businessmatching.frn.hint")</p>
-                <p class="govuk-body">@messages("businessmatching.frn.hint2")</p>
                 <p class="govuk-body">@messages("businessmatching.frn.hint3")</p>
 
                 @inputText(
@@ -139,12 +132,6 @@
                 @subtitle(section)
 
                 @heading("businessmatching.frn.title")
-
-                @warningText(
-                    WarningText(
-                        content = Text(messages("businessmatching.frn.warning"))
-                    )
-                )
 
                 @inputYesNo(
                     Radios(

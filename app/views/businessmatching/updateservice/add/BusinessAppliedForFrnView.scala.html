@@ -58,7 +58,7 @@
 @supportingContent = {
 <div>
     <p class="govuk-hint">@messages("businessmatching.frn.hint")</p>
-    <p class="govuk-hint">@messages("businessmatching.frn.hint2")</p>
+    <p class="govuk-hint">@messages("businessmatching.frn.hint3")</p>
 </div>
 }
 
@@ -73,12 +73,6 @@
         @subtitle("summary.updateservice")
 
         @heading("businessmatching.frn.title")
-
-        @warningText(
-            WarningText(
-                content = Text(messages("businessmatching.frn.warning"))
-            )
-        )
 
         @inputYesNo(
             Radios(

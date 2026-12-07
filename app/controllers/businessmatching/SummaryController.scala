@@ -28,6 +28,7 @@ import services.businessmatching.BusinessMatchingService
 import utils.AuthAction
 import utils.businessmatching.CheckYourAnswersHelper
 import views.html.businessmatching.CheckYourAnswersView
+import models.businessmatching.BusinessAppliedForFrnYes
 
 import scala.concurrent.Future
 
@@ -49,6 +50,12 @@ class SummaryController @Inject() (
       status <- OptionT.liftF(statusService.getStatus(request.amlsRefNumber, request.accountTypeId, request.credId))
     } yield {
       val isPreSubmission            = statusService.isPreSubmission(status)
+
+     val frnExistsAndTransformed: Boolean = bm.businessAppliedForFrn match {
+        case Some(BusinessAppliedForFrnYes(frn)) => frn == "700000"
+        case _ => false
+      }
+
       val bmWithAdditionalActivities = bm.copy(
         activities = Some(
           BusinessActivities(
@@ -68,8 +75,7 @@ class SummaryController @Inject() (
         isPreSubmission,
         bmWithAdditionalActivities.preAppComplete
       )
-
-      Ok(view(summaryList, submissionButton, isPreSubmission))
+      Ok(view(summaryList, submissionButton, isPreSubmission, frnExistsAndTransformed))
 
     }) getOrElse Redirect(controllers.routes.RegistrationProgressController.get())
   }
