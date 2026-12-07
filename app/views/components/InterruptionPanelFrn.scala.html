@@ -35,13 +35,13 @@
     <div class="govuk-panel__body">
       <p class="govuk-body">@messages("businessmatching.frnNeedMoreInfo.lbl.03")</p>
       <p class="govuk-body">@messages("businessmatching.frnNeedMoreInfo.lbl.04")</p>
-      <p class="govuk-body">@Html(messages("businessmatching.frnNeedMoreInfo.lbl.05")) <a class="govuk-link govuk-link--inverse" href="@controllers.businessmatching.routes.FrnNumberController.get(edit=true)">change it</a></p>
+      <p class="govuk-body">@Html(messages("businessmatching.frnNeedMoreInfo.lbl.05")) <a class="govuk-link govuk-link--inverse" href="@controllers.businessmatching.routes.FrnNumberController.get(edit=true)">change it.</a></p>
     </div>
   <div class="govuk-panel__actions">
     @formHelper(action = controllers.businessmatching.routes.FrnNeedMoreInfoController.post()) {
         <div class="govuk-button-group">
             <button type="submit" class="govuk-button govuk-button--inverse" data-module="govuk-button">
-                Save & Continue
+                Save & continue
             </button>
         </div>
     }
