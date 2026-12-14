@@ -29,7 +29,8 @@
         printLink: PrintLink,
         govukPanel: GovukPanel,
         feedbackSurveyLink: FeedbackSurveyLink,
-        anchor: Anchor
+        anchor: Anchor,
+        hmrcUserResearchBanner : HmrcUserResearchBanner
 )
 
 @(businessName: String, amlsRefNumber: String, withdrawalReason: WithdrawalReason)(implicit messages: Messages, applicationConfig: ApplicationConfig, request: Request[_])
@@ -42,7 +43,8 @@
 
 @layout(
     pageTitle = messages("withdrawal.confirmation.applicationwithdrawn") + " - " + messages("title.yapp"),
-    showBackLink = false
+    showBackLink = false,
+    showResearchBanner = true
 ) {
 
     @govukPanel(

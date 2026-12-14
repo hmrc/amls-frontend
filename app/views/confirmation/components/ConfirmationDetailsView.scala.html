@@ -23,14 +23,16 @@
     subtitle: SectionSubtitle,
     heading: Heading,
     printLink: PrintLink,
-    button: Button
+    button: Button,
+    hmrcUserResearchBanner : HmrcUserResearchBanner
 )
 
 @(sectionSubtitle: String, isAmendment: Boolean, paymentReference: Option[String], total: Currency, paymentsUrl: String)(implicit request: Request[_], messages: Messages, appConfig: ApplicationConfig)
 
 @layout(
     pageTitle = messages("confirmation.header") + " - " + messages(sectionSubtitle),
-    showBackLink = false
+    showBackLink = false,
+    showResearchBanner = true
 ) {
 
     @subtitle(sectionSubtitle)
