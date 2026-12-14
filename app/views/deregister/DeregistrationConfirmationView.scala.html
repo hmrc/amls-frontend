@@ -29,7 +29,8 @@
         printLink: PrintLink,
         govukPanel: GovukPanel,
         feedbackSurveyLink: FeedbackSurveyLink,
-        anchor: Anchor
+        anchor: Anchor,
+        hmrcUserResearchBanner : HmrcUserResearchBanner
 )
 
 @(dynamicKey : String, businessName: String, amlsRefNumber: String)(implicit messages: Messages, applicationConfig: ApplicationConfig, request: Request[_])
@@ -42,7 +43,8 @@
 
 @layout(
     pageTitle = messages("deregistration.confirmation.youhavederegistered") + " - " + messages("title.yapp"),
-    showBackLink = false
+    showBackLink = false,
+    showResearchBanner = true
 ) {
 
     @govukPanel(

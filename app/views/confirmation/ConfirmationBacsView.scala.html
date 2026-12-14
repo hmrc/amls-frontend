@@ -22,7 +22,8 @@
     layout: Layout,
     govukPanel: GovukPanel,
     informationNotice: InformationNoticeView,
-    feedbackSurveyLink: FeedbackSurveyLink
+    feedbackSurveyLink: FeedbackSurveyLink,
+    hmrcUserResearchBanner : HmrcUserResearchBanner
 )
 
 @(businessName: String, refNo: String, isRenewal : Boolean = false)(implicit request: Request[_], messages: Messages, appConfig: ApplicationConfig)
@@ -35,7 +36,8 @@
 
 @layout(
     pageTitle = messages("confirmation.payment.bacs.title") + " - " + messages("submit.registration"),
-    showBackLink = false
+    showBackLink = false,
+    showResearchBanner = true
 ) {
 
     @govukPanel(

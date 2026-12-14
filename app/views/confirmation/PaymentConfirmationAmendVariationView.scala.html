@@ -22,7 +22,8 @@
     layout: Layout,
     govukPanel: GovukPanel,
     informationNotice: InformationNoticeView,
-    button: Button
+    button: Button,
+    hmrcUserResearchBanner : HmrcUserResearchBanner
 )
 
 @(companyName: String, paymentReference: String)(implicit request: Request[_], messages: Messages, appConfig: ApplicationConfig)
@@ -39,7 +40,8 @@
 
 @layout(
     pageTitle = messages("confirmation.payment.amendvariation.title"),
-    showBackLink = false
+    showBackLink = false,
+    showResearchBanner = true
 ) {
 
     @govukPanel(
