@@ -67,7 +67,7 @@ class ConfirmationNoFeeViewSpec extends AmlsViewSpec with Matchers {
 
       paragraphs must include(messages("confirmation.no.fee"))
 
-      doc.getElementsByTag("h2").first.text mustBe messages("confirmation.payment.info.heading.keep_up_to_date")
+      doc.select("h2.govuk-heading-m").first.text mustBe messages("confirmation.payment.info.heading.keep_up_to_date")
 
       paragraphs must include(messages("confirmation.payment.info.keep_up_to_date"))
 
