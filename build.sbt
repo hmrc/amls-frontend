@@ -69,6 +69,11 @@ lazy val microservice = Project(appName, file("."))
   )
   .disablePlugins(JUnitXmlReportPlugin)
   .settings(commands ++= SbtCommands.commands)
+excludeDependencies ++= Seq(
+  ExclusionRule("com.rabbitmq", "amqp-client"),
+  ExclusionRule("io.netty", "netty-codec-base"),
+  ExclusionRule("io.netty", "netty-handler")
+)
 
 
 lazy val it = project
